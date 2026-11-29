@@ -1,7 +1,7 @@
 // vnc-inputsync: keep the 한/영 state of Macs I am watching through Screen Sharing (VNC) equal to this Mac's.
 //
-// Why: in a Screen Sharing window the 한/영 key goes to the remote Mac only (checked 2026-11-29 on the
-// lab Mac Studio), so the remote switches and this Mac's menu bar keeps showing the other language.
+// Why: in a Screen Sharing window the 한/영 key goes to the remote Mac only (checked 2026-11-29, macOS 15/26),
+// so the remote switches and this Mac's menu bar keeps showing the other language.
 //
 // What it does (runs as a LaunchAgent in the GUI session):
 //   - keeps `ssh <remote> inputsource watch` open to every Mac Screen Sharing is connected to, and while
@@ -162,7 +162,7 @@ final class Remote {
             guard sawFirstLine else { sawFirstLine = true; continue }
             guard screenSharingFront(), currentState() != line else { continue }
             let ok = selectState(line)
-            // Remote clock may be off by a second or more (seen on the lab Mac Studio), so "remote→here" is a rough figure.
+            // Remote clock may be off by a second or more (seen in testing), so "remote→here" is a rough figure.
             let remoteStamp = parts.count > 1 ? Int64(parts[1]) : nil
             let transit = remoteStamp.map { " remote→here ~\(arrived - $0) ms," } ?? ""
             log("\(alias) switched to \(line) -> this Mac \(ok ? line : "failed") (\(transit) here \(epochMillis() - arrived) ms)")

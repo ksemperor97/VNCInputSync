@@ -9,11 +9,26 @@
 - 소스: `Sources/Shared/InputState.swift`(공통), `Sources/inputsource/`(원격용), `Sources/vnc-inputsync/`(감시기).
 - 원격은 화면 공유 연결의 상대 주소(5900번 포트)를 `~/.ssh/config`의 HostName과 맞춰 찾고, ssh로 `~/.local/bin/inputsource set ko|en`을 실행한다.
 
+## 필요한 것
+
+- 이 Mac과 원격 Mac 모두 macOS 13 이상(빌드 대상. 실제로 써 본 것은 macOS 15와 26, Apple 실리콘과 Intel). 입력 소스는 한국어와 영어(ABC 등) 두 가지를 쓴다고 본다.
+- macOS 기본 화면 공유 앱(Screen Sharing)으로 원격에 접속한다.
+- 이 Mac에서 원격 Mac으로 비밀번호 없이 ssh 접속이 된다(키 인증). 원격에서 "원격 로그인"을 켠다.
+- `~/.ssh/config`에 원격마다 별칭이 있고, `HostName`이 화면 공유로 접속하는 IP 주소와 같다. 예:
+
+  ```
+  Host office-mac
+    HostName 100.64.0.10
+    User me
+  ```
+
+- 빌드에 Xcode Command Line Tools(`swiftc`, `lipo`)가 필요하다.
+
 ## 설치
 
 ```bash
-./install.sh local                         # 이 Mac: 감시기를 LaunchAgent(com.sjk.vnc-inputsync)로 상시 실행
-./install.sh remote csnl-studio imac mac-studio   # 원격 Mac: inputsource 복사
+./install.sh local                       # 이 Mac: 감시기를 LaunchAgent(com.sjk.vnc-inputsync)로 상시 실행
+./install.sh remote office-mac home-mac  # 원격 Mac: inputsource 복사 (ssh 별칭)
 ```
 
 기록: `~/Library/Logs/vnc-inputsync.log` (ms 단위 시각). 원격이 바뀐 줄의 `here N ms`는 이 Mac이 받은 뒤 바꾸기까지, `remote→here ~N ms`는 원격 시계 기준이라 시계 차이만큼 틀릴 수 있다.
@@ -26,4 +41,4 @@
 
 - 화면 공유 창이 여러 개 열려 있으면, 어느 창이 앞에 있는지 구분하지 않고 열린 원격 전부를 맞춘다(창 제목을 읽으려면 화면 기록 권한이 필요해서 쓰지 않았다).
 - 원격 Mac에서 마우스로 입력 소스를 바꾸면 이 Mac은 따라가지 않는다. 다음에 한/영을 누르거나 창을 다시 누르면 이 Mac 상태로 맞춰진다.
-- ssh 키가 있는 Mac만 된다(현재 맥북에어 → csnl-studio, imac, mac-studio, mac-mini).
+- `~/.ssh/config`에 별칭이 있고 키로 접속되는 Mac만 맞춘다. 별칭이 없는 주소는 기록에 `no ssh alias for <IP>`로 남는다.

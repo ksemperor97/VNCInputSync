@@ -2,7 +2,7 @@
 # Build and install VNC 한/영 sync.
 #   ./install.sh local            this Mac: build both tools, run vnc-inputsync as a LaunchAgent
 #   ./install.sh remote <alias>…  remote Macs: copy inputsource to ~/.local/bin over ssh
-# Binaries go to ~/.local/bin (outside Dropbox, which may keep this folder online-only).
+# Binaries go to ~/.local/bin, outside this folder, which a sync service (Dropbox, iCloud) may keep online-only.
 set -euo pipefail
 
 ROOT="${0:A:h}"
@@ -13,7 +13,7 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 mkdir -p "$BUILD"
 
 build() {
-    # Universal + macOS 13 so the same file runs on the Intel iMac and on macOS 15 machines.
+    # Universal + macOS 13 so the same file runs on Intel Macs and on older macOS.
     for arch in arm64 x86_64; do
         swiftc -O -target "$arch-apple-macos13.0" "$ROOT"/Sources/Shared/*.swift "$ROOT/Sources/$1/main.swift" -o "$BUILD/$1-$arch" 2>&1 \
             | grep -v "libswiftCompatibilityPacks.a" || true   # harmless x86_64 linker note from the Command Line Tools
